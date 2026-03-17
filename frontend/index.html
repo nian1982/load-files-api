@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFTP API Client</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SFTP API Client</h1>
+            <div class="connection-status">
+                <span id="connection-indicator" class="indicator offline"></span>
+                <span id="connection-text">Desconectado</span>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="upload">Subir Archivo</button>
+            <button class="tab-btn" data-tab="download">Descargar</button>
+            <button class="tab-btn" data-tab="files">Explorador</button>
+            <button class="tab-btn" data-tab="tasks">Transferencias</button>
+        </nav>
+
+        <main>
+            <section id="upload" class="tab-content active">
+                <h2>Subir Archivo</h2>
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label for="file-input">Seleccionar archivo:</label>
+                        <input type="file" id="file-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="remote-path">Ruta remota (opcional):</label>
+                        <input type="text" id="remote-path" placeholder="/remote/path/">
+                    </div>
+                    <div class="form-group">
+                        <label for="client-id-upload">Client ID:</label>
+                        <input type="text" id="client-id-upload" placeholder="mi-cliente-1">
+                    </div>
+                    <button type="submit" class="btn-primary">Subir</button>
+                </form>
+                
+                <div id="upload-progress-container" class="progress-container hidden">
+                    <h3>Progreso de Upload</h3>
+                    <div class="progress-info">
+                        <span id="upload-filename"></span>
+                        <span id="upload-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="upload-progress" class="progress-fill"></div>
+                    </div>
+                    <div id="upload-status"></div>
+                    
+                    <div class="progress-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Bytes transferidos:</span>
+                            <span id="upload-bytes">0 / 0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Velocidad:</span>
+                            <span id="upload-speed">0 KB/s</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tiempo restante:</span>
+                            <span id="upload-eta">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="upload-metadata" class="metadata-container hidden">
+                    <h3>Metadata del Archivo</h3>
+                    <table class="metadata-table">
+                        <tr><th>Propiedad</th><th>Valor</th></tr>
+                        <tr><td>Nombre</td><td id="meta-name">-</td></tr>
+                        <tr><td>Ruta</td><td id="meta-path">-</td></tr>
+                        <tr><td>Tamaño</td><td id="meta-size">-</td></tr>
+                        <tr><td>Tipo</td><td id="meta-type">-</td></tr>
+                        <tr><td>Permisos</td><td id="meta-permissions">-</td></tr>
+                        <tr><td>Última modificación</td><td id="meta-modified">-</td></tr>
+                        <tr><td>Propietario</td><td id="meta-owner">-</td></tr>
+                    </table>
+                </div>
+            </section>
+
+            <section id="download" class="tab-content">
+                <h2>Descargar Archivo</h2>
+                <form id="download-form">
+                    <div class="form-group">
+                        <label for="download-remote-path">Ruta remota:</label>
+                        <input type="text" id="download-remote-path" placeholder="/remote/path/file.txt" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="download-local-path">Ruta local:</label>
+                        <input type="text" id="download-local-path" placeholder="/local/path/">
+                    </div>
+                    <div class="form-group">
+                        <label for="client-id-download">Client ID:</label>
+                        <input type="text" id="client-id-download" placeholder="mi-cliente-1">
+                    </div>
+                    <button type="submit" class="btn-primary">Descargar</button>
+                </form>
+
+                <div id="download-progress-container" class="progress-container hidden">
+                    <h3>Progreso de Download</h3>
+                    <div class="progress-info">
+                        <span id="download-filename"></span>
+                        <span id="download-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="download-progress" class="progress-fill"></div>
+                    </div>
+                    <div id="download-status"></div>
+                    
+                    <div class="progress-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Bytes transferidos:</span>
+                            <span id="download-bytes">0 / 0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Velocidad:</span>
+                            <span id="download-speed">0 KB/s</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tiempo restante:</span>
+                            <span id="download-eta">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="download-metadata" class="metadata-container hidden">
+                    <h3>Metadata del Archivo</h3>
+                    <table class="metadata-table">
+                        <tr><th>Propiedad</th><th>Valor</th></tr>
+                        <tr><td>Nombre</td><td id="dl-meta-name">-</td></tr>
+                        <tr><td>Ruta</td><td id="dl-meta-path">-</td></tr>
+                        <tr><td>Tamaño</td><td id="dl-meta-size">-</td></tr>
+                        <tr><td>Tipo</td><td id="dl-meta-type">-</td></tr>
+                        <tr><td>Permisos</td><td id="dl-meta-permissions">-</td></tr>
+                        <tr><td>Última modificación</td><td id="dl-meta-modified">-</td></tr>
+                        <tr><td>Propietario</td><td id="dl-meta-owner">-</td></tr>
+                    </table>
+                </div>
+            </section>
+
+            <section id="files" class="tab-content">
+                <h2>Explorador de Archivos</h2>
+                <div class="file-actions">
+                    <div class="form-group">
+                        <label for="list-path">Ruta:</label>
+                        <div class="input-with-btn">
+                            <input type="text" id="list-path" value="/" placeholder="/">
+                            <button id="list-btn" class="btn-secondary">Listar</button>
+                        </div>
+                    </div>
+                    <button id="mkdir-btn" class="btn-secondary">Crear Directorio</button>
+                    <button id="refresh-btn" class="btn-secondary">Actualizar</button>
+                </div>
+                <div id="file-list" class="file-list">
+                    <p class="empty-message">Selecciona una ruta para listar archivos</p>
+                </div>
+                <div id="file-info" class="file-info hidden">
+                    <h3>Información del Archivo</h3>
+                    <table class="metadata-table">
+                        <tr><th>Propiedad</th><th>Valor</th></tr>
+                        <tr><td>Nombre</td><td id="file-info-name">-</td></tr>
+                        <tr><td>Tipo</td><td id="file-info-type">-</td></tr>
+                        <tr><td>Tamaño</td><td id="file-info-size">-</td></tr>
+                        <tr><td>Última modificación</td><td id="file-info-modified">-</td></tr>
+                        <tr><td>Permisos</td><td id="file-info-permissions">-</td></tr>
+                        <tr><td>Ruta</td><td id="file-info-path">-</td></tr>
+                    </table>
+                </div>
+            </section>
+
+            <section id="tasks" class="tab-content">
+                <h2>Transferencias Activas</h2>
+                <div class="task-controls">
+                    <button id="connect-ws-btn" class="btn-primary">Conectar WebSocket</button>
+                    <div class="form-group inline">
+                        <label for="task-id-input">ID de Tarea:</label>
+                        <input type="text" id="task-id-input" placeholder="task_id de Celery">
+                        <button id="check-task-btn" class="btn-secondary">Verificar</button>
+                    </div>
+                </div>
+                
+                <div id="ws-status" class="ws-status">
+                    <span class="ws-indicator offline"></span>
+                    <span>WebSocket: Desconectado</span>
+                </div>
+
+                <h3>Transferencias en Tiempo Real</h3>
+                <div id="active-transfers" class="transfers-container">
+                    <p class="empty-message">No hay transferencias activas</p>
+                </div>
+
+                <h3>Historial de Transferencias</h3>
+                <table class="transfers-table">
+                    <thead>
+                        <tr>
+                            <th>Task ID</th>
+                            <th>Operación</th>
+                            <th>Estado</th>
+                            <th>Progreso</th>
+                            <th>Mensaje</th>
+                            <th>Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="task-history-body">
+                    </tbody>
+                </table>
+            </section>
+        </main>
+
+        <aside id="notifications" class="notifications"></aside>
+    </div>
+
+    <div id="mkdir-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Crear Directorio</h3>
+            <div class="form-group">
+                <label for="mkdir-path">Ruta:</label>
+                <input type="text" id="mkdir-path" placeholder="/new/directory">
+            </div>
+            <div class="modal-actions">
+                <button id="mkdir-confirm" class="btn-primary">Crear</button>
+                <button id="mkdir-cancel" class="btn-secondary">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
